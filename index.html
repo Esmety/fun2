@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>河道清理工程隊工作天數</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+    }
+    .subtitle {
+      margin: 0 0 20px;
+      color: #475569;
+      line-height: 1.8;
+    }
+    .panel {
+      background: #fff;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(15,23,42,0.08);
+    }
+    .slider-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #0ea5e9;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(15,23,42,0.04);
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.25rem;
+    }
+    .side {
+      display: grid;
+      gap: 16px;
+    }
+    .box {
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      background: #f8fafc;
+      padding: 16px;
+    }
+    .days-bar {
+      display: flex;
+      height: 48px;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+    }
+    .days-a,
+    .days-b {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .days-a {
+      background: #e0f2fe;
+      border-right: 1px solid #cbd5e1;
+    }
+    .days-b {
+      background: #fef3c7;
+    }
+    .length-bar {
+      position: relative;
+      height: 56px;
+      width: 100%;
+      max-width: 560px;
+      overflow: hidden;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+    }
+    .seg-a,
+    .seg-b,
+    .seg-remain {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .seg-a { background: #bae6fd; }
+    .seg-b { background: #fde68a; }
+    .seg-remain { background: #e5e7eb; color: #475569; }
+    .relation {
+      border: 1px dashed #cbd5e1;
+      border-radius: 16px;
+      background: #fff;
+      padding: 14px;
+      color: #475569;
+      font-size: 14px;
+      line-height: 1.9;
+    }
+    .table-wrap {
+      overflow: hidden;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: #fff;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 10px 12px;
+      text-align: left;
+    }
+    thead {
+      background: #f1f5f9;
+    }
+    .result-card { background: #f8fafc; }
+    .ok, .tip {
+      margin-top: 12px;
+      border-radius: 16px;
+      padding: 12px 14px;
+      line-height: 1.7;
+    }
+    .ok {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+      font-weight: 700;
+    }
+    .tip {
+      background: #fff;
+      color: #475569;
+      border: 1px solid #e5e7eb;
+    }
+    p { margin: 6px 0; line-height: 1.8; }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      h1 { font-size: 1.7rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h1>河道清理問題可視化</h1>
+    <p class="subtitle">
+      按題意整理數量關係：A 隊每天清理 12m，B 隊每天清理 8m，兩隊工作天數和是 20 天，
+      總清理長度是 180m。拖動 A 隊工作天數，觀察題目中的兩個條件如何同時成立。
+    </p>
+
+    <div class="panel">
+      <div class="slider-box">
+        <div class="slider-top">
+          <span>調整 A 隊工作天數</span>
+          <strong id="topValue">A 隊 5 天，B 隊 15 天</strong>
+        </div>
+        <input id="slider" type="range" min="0" max="20" step="1" value="5" />
+        <p style="margin:8px 0 0;color:#475569;font-size:14px;">因為兩隊工作天數和固定是 20 天，所以 B 隊天數 = 20 - A 隊天數。</p>
+      </div>
+
+      <div class="layout">
+        <div class="card">
+          <h2>一、題意對照圖</h2>
+          <div class="box">
+            <div>
+              <div style="margin-bottom:8px;font-size:14px;font-weight:700;color:#334155;">工作天數關係</div>
+              <div class="days-bar">
+                <div id="daysABox" class="days-a"></div>
+                <div id="daysBBox" class="days-b"></div>
+              </div>
+              <div style="margin-top:8px;font-size:14px;color:#475569;">A 天數 + B 天數 = 20 天</div>
+            </div>
+
+            <div style="margin-top:18px;">
+              <div style="margin-bottom:8px;font-size:14px;font-weight:700;color:#334155;">清理長度關係</div>
+              <div class="length-bar">
+                <div id="segA" class="seg-a"></div>
+                <div id="segB" class="seg-b"></div>
+                <div id="segRemain" class="seg-remain"></div>
+              </div>
+              <div style="margin-top:8px;font-size:14px;color:#475569;">A 清理長度 + B 清理長度 = 180m</div>
+            </div>
+          </div>
+
+          <div class="relation" style="margin-top:16px;">
+            題目的核心不是動畫，而是兩個等量關係：<br>
+            ① <strong style="color:#0f172a;">A 天數 + B 天數 = 20</strong><br>
+            ② <strong style="color:#0f172a;">12 × A 天數 + 8 × B 天數 = 180</strong>
+          </div>
+        </div>
+
+        <div class="side">
+          <div class="card">
+            <h2>二、數量表</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>工程隊</th>
+                    <th>每天清理</th>
+                    <th>工作天數</th>
+                    <th>清理長度</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>A</td>
+                    <td>12m</td>
+                    <td id="daysATd"></td>
+                    <td id="lengthATd"></td>
+                  </tr>
+                  <tr>
+                    <td>B</td>
+                    <td>8m</td>
+                    <td id="daysBTd"></td>
+                    <td id="lengthBTd"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p style="font-size:14px;color:#475569;">這樣看就能直接對應題目中的「效率、天數、總量」。</p>
+          </div>
+
+          <div class="card result-card">
+            <h2>三、結果</h2>
+            <p id="daysRatio"></p>
+            <p id="lengthRatio"></p>
+            <p id="totalLine"></p>
+            <div id="message"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function gcd(a, b) {
+      return b === 0 ? Math.abs(a) : gcd(b, a % b);
+    }
+
+    function computeRiverWork(daysA) {
+      const totalLength = 180;
+      const totalDays = 20;
+      const rateA = 12;
+      const rateB = 8;
+      const daysB = totalDays - daysA;
+      const lengthA = daysA * rateA;
+      const lengthB = daysB * rateB;
+      const totalDone = lengthA + lengthB;
+      const targetReached = totalDone === totalLength;
+      const simplifiedDaysGcd = gcd(daysA, daysB || 1);
+      const simplifiedLengthGcd = gcd(lengthA, lengthB || 1);
+      return {
+        totalLength,
+        totalDays,
+        rateA,
+        rateB,
+        daysB,
+        lengthA,
+        lengthB,
+        totalDone,
+        targetReached,
+        simplifiedDays: `${daysA / simplifiedDaysGcd}:${daysB / simplifiedDaysGcd}`,
+        simplifiedLength: `${lengthA / simplifiedLengthGcd}:${lengthB / simplifiedLengthGcd}`,
+        remaining: totalLength - totalDone,
+      };
+    }
+
+    const slider = document.getElementById('slider');
+    const topValue = document.getElementById('topValue');
+    const daysABox = document.getElementById('daysABox');
+    const daysBBox = document.getElementById('daysBBox');
+    const segA = document.getElementById('segA');
+    const segB = document.getElementById('segB');
+    const segRemain = document.getElementById('segRemain');
+    const daysATd = document.getElementById('daysATd');
+    const lengthATd = document.getElementById('lengthATd');
+    const daysBTd = document.getElementById('daysBTd');
+    const lengthBTd = document.getElementById('lengthBTd');
+    const daysRatio = document.getElementById('daysRatio');
+    const lengthRatio = document.getElementById('lengthRatio');
+    const totalLine = document.getElementById('totalLine');
+    const message = document.getElementById('message');
+
+    function update() {
+      const daysA = Number(slider.value);
+      const data = computeRiverWork(daysA);
+      const barWidth = 560;
+      const scale = barWidth / data.totalLength;
+      const aWidth = data.lengthA * scale;
+      const bWidth = data.lengthB * scale;
+      const remainingWidth = Math.max(data.remaining, 0) * scale;
+
+      topValue.textContent = `A 隊 ${daysA} 天，B 隊 ${data.daysB} 天`;
+
+      daysABox.style.width = `${(daysA / data.totalDays) * 100}%`;
+      daysBBox.style.width = `${(data.daysB / data.totalDays) * 100}%`;
+      daysABox.textContent = `A：${daysA} 天`;
+      daysBBox.textContent = `B：${data.daysB} 天`;
+
+      segA.style.left = '0px';
+      segA.style.width = `${aWidth}px`;
+      segA.textContent = `A：${data.lengthA}m`;
+
+      segB.style.left = `${aWidth}px`;
+      segB.style.width = `${bWidth}px`;
+      segB.textContent = `B：${data.lengthB}m`;
+
+      if (remainingWidth > 0) {
+        segRemain.style.display = 'flex';
+        segRemain.style.left = `${aWidth + bWidth}px`;
+        segRemain.style.width = `${remainingWidth}px`;
+        segRemain.textContent = `還差 ${data.remaining}m`;
+      } else {
+        segRemain.style.display = 'none';
+      }
+
+      daysATd.textContent = daysA;
+      lengthATd.textContent = `12 × ${daysA} = ${data.lengthA}m`;
+      daysBTd.textContent = data.daysB;
+      lengthBTd.textContent = `8 × ${data.daysB} = ${data.lengthB}m`;
+
+      daysRatio.textContent = `A、B 工作天數比 = ${data.simplifiedDays}`;
+      lengthRatio.textContent = `A、B 清理長度比 = ${data.simplifiedLength}`;
+      totalLine.textContent = `總清理長度 = ${data.lengthA} + ${data.lengthB} = ${data.totalDone}m`;
+
+      message.innerHTML = data.targetReached
+        ? '<div class="ok">A 隊工作 5 天，清理 60m；B 隊工作 15 天，清理 120m。</div>'
+        : '<div class="tip">目前還不符合 180m，請再觀察表格與兩個等量關係。</div>';
+    }
+
+    slider.addEventListener('input', update);
+    update();
+  </script>
+</body>
+</html>
